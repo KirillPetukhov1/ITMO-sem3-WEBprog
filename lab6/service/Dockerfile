@@ -1,4 +1,5 @@
 FROM node:24-alpine
+RUN apk add --no-cache zip
 WORKDIR /app
 COPY service/package*.json ./service/
 RUN cd service && npm ci --omit=dev

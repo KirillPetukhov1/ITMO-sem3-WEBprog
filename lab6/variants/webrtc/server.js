@@ -1,16 +1,32 @@
 import { RTCPeerConnection } from 'werift'
 
-export async function handle({ req, res, url, auth, connect, json, readBody }) {
+export async function handle({
+  req,
+  res,
+  url,
+  auth,
+  connect,
+  json,
+  readBody,
+  reserveConnection,
+}) {
   const offer = JSON.parse(await readBody(req, 65536))
   if (offer.type !== 'offer')
     throw Object.assign(new Error('Ожидалось SDP offer'), { status: 400 })
 
-  const peer = new RTCPeerConnection({
-    iceServers: [],
-    iceUseIpv6: false,
-    icePortRange: [41000, 41049],
-    iceAdditionalHostAddresses: [process.env.ICE_PUBLIC_IP || '127.0.0.1'],
-  })
+  const release = reserveConnection(auth.user.username)
+  let peer
+  try {
+    peer = new RTCPeerConnection({
+      iceServers: [],
+      iceUseIpv6: false,
+      icePortRange: [41000, 41049],
+      iceAdditionalHostAddresses: [process.env.ICE_PUBLIC_IP || '127.0.0.1'],
+    })
+  } catch (error) {
+    release()
+    throw error
+  }
 
   let cleanup
   let closed = false
@@ -19,6 +35,7 @@ export async function handle({ req, res, url, auth, connect, json, readBody }) {
 
     closed = true
     clearTimeout(deadline)
+    release()
     cleanup?.()
     void peer.close()
   }
@@ -35,12 +52,22 @@ export async function handle({ req, res, url, auth, connect, json, readBody }) {
       if (cleanup || closed) return
 
       clearTimeout(deadline)
-      cleanup = connect(
-        url.searchParams.get('after'),
-        auth,
-        (value) => channel.send(JSON.stringify(value)),
-        close,
-      )
+      try {
+        cleanup = connect(
+          url.searchParams.get('after'),
+          auth,
+          (value) => {
+            if (channel.bufferedAmount > 1024 * 1024) {
+              close()
+              throw new Error('Переполнен буфер подписки')
+            }
+            channel.send(JSON.stringify(value))
+          },
+          close,
+        )
+      } catch {
+        close()
+      }
     }
 
     channel.stateChanged.subscribe((state) => {

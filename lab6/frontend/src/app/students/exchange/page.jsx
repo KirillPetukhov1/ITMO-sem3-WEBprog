@@ -5,5 +5,9 @@ import StudentExchange from '../../../components/StudentExchange.jsx'
 export default async function ExchangePage() {
   const { user } = await requireSession()
 
-  return user.role === 'ADMIN' ? <StudentExchange /> : <Forbidden />
+  return user.role === 'ADMIN' ? (
+    <StudentExchange key={user.username} account={user.username} />
+  ) : (
+    <Forbidden />
+  )
 }

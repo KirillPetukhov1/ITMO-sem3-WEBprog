@@ -1,10 +1,40 @@
 import { open } from './client.js'
 
 class StudentEvents extends HTMLElement {
+  delay = 1000
+  cards = []
+
+  clearCards() {
+    for (const card of this.cards) clearTimeout(card.timer)
+    this.cards = []
+    this.replaceChildren()
+  }
+
+  showNotice(text) {
+    let count = 1
+    if (this.cards.length === 3 || this.cards[0]?.count > 1) {
+      count += this.cards.reduce((sum, card) => sum + card.count, 0)
+      this.clearCards()
+    }
+
+    const node = document.createElement('div')
+    node.className = 'alert alert-info'
+    node.textContent =
+      count === 1 ? text : 'Изменений в списке студентов: ' + count
+    const card = { node, count }
+    card.timer = setTimeout(() => {
+      node.remove()
+      this.cards = this.cards.filter((item) => item !== card)
+    }, 5000)
+    this.cards.push(card)
+    this.append(node)
+  }
+
   connectedCallback() {
     this.start()
   }
   disconnectedCallback() {
+    this.clearCards()
     clearTimeout(this.retry)
     this.controller?.abort()
   }
@@ -17,7 +47,11 @@ class StudentEvents extends HTMLElement {
       if (controller.signal.aborted) return
 
       controller.abort()
-      if (this.isConnected) this.retry = setTimeout(() => this.start(), 3000)
+      if (this.isConnected) {
+        const wait = this.delay * (0.5 + Math.random() / 2)
+        this.delay = Math.min(30000, this.delay * 2)
+        this.retry = setTimeout(() => this.start(), wait)
+      }
     }
 
     const deadline = setTimeout(lost, 25000)
@@ -36,6 +70,7 @@ class StudentEvents extends HTMLElement {
           clearTimeout(deadline)
           if (controller.signal.aborted) return
 
+          this.delay = 1000
           if (event.cursor !== undefined)
             return sessionStorage.setItem(key, event.cursor)
 
@@ -48,9 +83,13 @@ class StudentEvents extends HTMLElement {
             DELETE: 'удалил запись',
           }
 
-          this.className = 'alert alert-info d-block'
-          this.textContent =
-            event.actor + ' ' + actions[event.method] + ' студента ' + event.isu
+          this.showNotice(
+            event.actor +
+              ' ' +
+              actions[event.method] +
+              ' студента ' +
+              event.isu,
+          )
         },
         lost,
         controller.signal,

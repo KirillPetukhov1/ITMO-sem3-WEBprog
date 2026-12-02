@@ -3,7 +3,15 @@ import { readFile } from 'node:fs/promises'
 import { admin, fail, json, readBody } from './http.js'
 import { locked, mutate, subscribe } from './students.js'
 import { after, audit, latest } from './store.js'
-import { apply, exportCsv, preview } from './exchange.js'
+import {
+  apply,
+  exportCsv,
+  preview,
+  progress,
+  verifyCacheKey,
+} from './exchange.js'
+
+import { reserveConnection } from './limits.js'
 
 const variant = process.env.VARIANT_DIR || '../variants/websocket'
 const root = new URL(variant + '/', import.meta.url)
@@ -53,6 +61,14 @@ const server = http.createServer(async (req, res) => {
       return res.end(path.endsWith('/client.js') ? client : moduleScript)
     }
 
+    if (path === '/internal/cache-key' && req.method === 'POST') {
+      return json(
+        res,
+        null,
+        verifyCacheKey(req.headers.authorization) ? 200 : 403,
+      )
+    }
+
     const auth = await admin(req)
     const match = /^\/api\/students(?:\/([1-9]\d{5}))?$/.exec(path)
     if (
@@ -84,12 +100,16 @@ const server = http.createServer(async (req, res) => {
       return await exportCsv(res, auth)
 
     if (path === '/live/preview' && req.method === 'POST')
-      return json(res, await preview(await readBody(req), auth))
+      return json(res, await preview(req, auth))
+
+    if (path === '/live/progress' && req.method === 'GET') {
+      return json(res, progress(url.searchParams.get('id'), auth))
+    }
 
     if (path === '/live/apply' && req.method === 'POST') {
       const { id } = JSON.parse(await readBody(req))
 
-      return json(res, await apply(id, auth))
+      return json(res, apply(id, auth), 202)
     }
 
     if (adapter.handle && path === '/live/connect' && req.method === 'POST') {
@@ -101,6 +121,7 @@ const server = http.createServer(async (req, res) => {
         connect,
         json,
         readBody,
+        reserveConnection,
       })
     }
     throw fail(404, 'Маршрут не найден')
@@ -117,5 +138,5 @@ const server = http.createServer(async (req, res) => {
   }
 })
 
-adapter.install?.(server, { admin, connect })
+adapter.install?.(server, { admin, connect, reserveConnection })
 server.listen(Number(process.env.PORT || 4000), '0.0.0.0')

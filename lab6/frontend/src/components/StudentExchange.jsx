@@ -1,10 +1,15 @@
 'use client'
 
-import { useState } from 'react'
-import { previewCsv } from '../lib/client/previewCsv.js'
+import { useState, useEffect } from 'react'
+import {
+  previewCsv,
+  downloadStudents,
+  getProgress,
+} from '../lib/client/previewCsv.js'
 import { applyImport } from '../lib/actions/exchange.js'
 
 const labels = {
+  unprocessed: 'Не обработано',
   create: 'Создать',
   update: 'Изменить',
   skip: 'Без изменений',
@@ -16,19 +21,85 @@ const labels = {
   uncertain: 'Требует сверки',
 }
 
-export default function StudentExchange() {
+export default function StudentExchange({ account }) {
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [jobId, setJobId] = useState(null)
+  const [progress, setProgress] = useState(null)
+  const storageKey = 'students-import-' + account
+  const working = busy || Boolean(jobId)
+
+  useEffect(() => {
+    setJobId(sessionStorage.getItem(storageKey))
+  }, [storageKey])
+
+  useEffect(() => {
+    if (!jobId) return
+
+    const controller = new AbortController()
+    let timer
+
+    async function poll() {
+      try {
+        const data = await getProgress(jobId, controller.signal)
+        if (controller.signal.aborted) return
+
+        setError('')
+        setProgress(data)
+        if (data.state === 'running') {
+          timer = setTimeout(poll, 1200)
+
+          return
+        }
+
+        if (data.rows) setResult({ rows: data.rows })
+
+        setError(data.error || '')
+      } catch (reason) {
+        if (controller.signal.aborted) return
+
+        setError(reason.message)
+        if (![401, 403, 404].includes(reason.status)) {
+          timer = setTimeout(poll, 4000)
+
+          return
+        }
+      }
+      sessionStorage.removeItem(storageKey)
+      setJobId(null)
+    }
+
+    void poll()
+
+    return () => {
+      controller.abort()
+      clearTimeout(timer)
+    }
+  }, [jobId, storageKey])
+
+  async function start() {
+    const id = result.id
+    sessionStorage.setItem(storageKey, id)
+    await run(async () => {
+      const data = await applyImport(id)
+      if (data?.error) {
+        sessionStorage.removeItem(storageKey)
+        throw new Error(data.error)
+      }
+      setJobId(id)
+      setProgress({ processed: 0, total: result.rows.length, state: 'running' })
+    })
+  }
 
   async function run(task) {
     setBusy(true)
     setError('')
     try {
       const data = await task()
-      if (data.error) throw new Error(data.error)
+      if (data?.error) throw new Error(data.error)
 
-      setResult(data)
+      if (data) setResult(data)
     } catch (e) {
       setError(e.message)
     } finally {
@@ -40,6 +111,7 @@ export default function StudentExchange() {
     event.preventDefault()
     const file = new FormData(event.currentTarget).get('csv')
     setResult(null)
+    setProgress(null)
     run(() => previewCsv(file))
   }
 
@@ -47,9 +119,17 @@ export default function StudentExchange() {
     <>
       <h1>Обмен CSV</h1>
       <p>
-        <a href="/live/export" download>
+        <button
+          className="btn btn-outline-secondary"
+          disabled={working}
+          onClick={() => run(downloadStudents)}
+        >
           Скачать список студентов
-        </a>
+        </button>
+      </p>
+      <p>
+        Большой список скачивается как ZIP. Распакуйте его и загружайте
+        CSV-файлы по очереди.
       </p>
       <form onSubmit={preview} className="mb-3">
         <label htmlFor="csv">Файл CSV в формате экспорта</label>
@@ -59,14 +139,19 @@ export default function StudentExchange() {
           type="file"
           accept=".csv,text/csv"
           required
-          disabled={busy}
+          disabled={working}
           className="form-control my-2"
           onChange={() => setResult(null)}
         />
-        <button className="btn btn-secondary" disabled={busy}>
+        <button className="btn btn-secondary" disabled={working}>
           Предпросмотр
         </button>
       </form>
+      {progress && (
+        <p role="status">
+          Обработано {progress.processed} из {progress.total}
+        </p>
+      )}
       {busy && <p role="status">Идёт обработка…</p>}
       {error && (
         <p role="alert" className="text-danger">
@@ -106,8 +191,8 @@ export default function StudentExchange() {
           {result.id && (
             <button
               className="btn btn-primary"
-              disabled={busy}
-              onClick={() => run(() => applyImport(result.id))}
+              disabled={working}
+              onClick={start}
             >
               Применить импорт
             </button>
