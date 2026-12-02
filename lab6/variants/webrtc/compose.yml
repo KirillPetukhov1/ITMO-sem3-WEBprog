@@ -1,0 +1,6 @@
+services:
+  transport:
+    ports:
+      - "41000-41049:41000-41049/udp"
+    environment:
+      ICE_PUBLIC_IP: ${ICE_PUBLIC_IP:-127.0.0.1}
