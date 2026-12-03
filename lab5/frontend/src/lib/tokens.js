@@ -1,4 +1,4 @@
-import { API_URL, COOKIE_SECURE, REQUEST_TIMEOUT } from './config.js'
+import { API_URL, IS_COOKIE_SECURE, REQUEST_TIMEOUT } from './config.js'
 import { userFromToken } from './domain/user.js'
 
 export const ACCESS_COOKIE = 'lab5_access'

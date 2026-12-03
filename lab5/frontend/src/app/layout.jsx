@@ -1,5 +1,5 @@
 import 'bootstrap/dist/css/bootstrap.min.css'
-import Navigation from '../components/Navigation.jsx'
+import Navigation from '../components/shared/Navigation.jsx'
 import { getSession } from '../lib/session.js'
 
 export const metadata = {

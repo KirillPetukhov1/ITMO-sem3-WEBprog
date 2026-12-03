@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import DeleteStudentButton from '../../../components/DeleteStudentButton.jsx'
+import DeleteStudentButton from '../../../components/student/act/DeleteStudentButton.jsx'
 import { loadStudent } from './loadStudent.js'
 
 export async function generateMetadata({ params }) {

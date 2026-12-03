@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import Forbidden from '../../../../components/Forbidden.jsx'
-import StudentForm from '../../../../components/StudentForm.jsx'
+import Forbidden from '../../../../components/shared/Forbidden.jsx'
+import StudentForm from '../../../../components/student/act/StudentForm.jsx'
 import { updateStudentAction } from '../../../../lib/actions/students.js'
 import { loadStudent } from '../loadStudent.js'
 

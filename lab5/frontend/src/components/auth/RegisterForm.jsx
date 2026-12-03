@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { Alert, Button, Form, Spinner } from 'react-bootstrap'
 
-import { registerAction } from '../lib/actions/auth.js'
+import { registerAction } from '../../lib/actions/auth.js'
 
 export default function RegisterForm() {
   const [message, setMessage] = useState(null)

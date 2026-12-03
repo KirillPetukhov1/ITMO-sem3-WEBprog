@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-import LoginForm from '../../components/LoginForm.jsx'
+import LoginForm from '../../components/auth/LoginForm.jsx'
 import { getSession } from '../../lib/session.js'
 
 export const metadata = { title: 'Вход' }

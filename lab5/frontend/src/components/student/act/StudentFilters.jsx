@@ -1,8 +1,8 @@
 'use client'
 
 import { Button, Card, Form, Stack } from 'react-bootstrap'
-import { FILTER_FIELDS } from '../lib/query.js'
-import useStudentsQuery from './useStudentsQuery.js'
+import { FILTER_FIELDS } from '../../../lib/query.js'
+import useStudentsQuery from '../../hooks/useStudentsQuery.js'
 
 export default function StudentFilters() {
   const { query, update } = useStudentsQuery()

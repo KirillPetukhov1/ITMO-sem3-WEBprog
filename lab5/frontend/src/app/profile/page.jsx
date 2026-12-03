@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import LogoutButton from '../../components/LogoutButton.jsx'
-import RoleBadge from '../../components/RoleBadge.jsx'
+import LogoutButton from '../../components/auth/LogoutButton.jsx'
+import RoleBadge from '../../components/shared/RoleBadge.jsx'
 import { backendFetch } from '../../lib/backend.js'
 import { readAuthorized } from '../../lib/session.js'
 

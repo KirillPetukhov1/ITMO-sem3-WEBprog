@@ -3,7 +3,7 @@ export const API_URL = (process.env.API_URL || 'http://localhost:8080').replace(
   '',
 )
 
-export const COOKIE_SECURE = process.env.COOKIE_SECURE === 'true'
+export const IS_COOKIE_SECURE = process.env.COOKIE_SECURE === 'true'
 
 export const STUDENTS_REVALIDATE = Math.max(
   1,
