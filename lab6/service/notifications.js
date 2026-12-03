@@ -31,7 +31,7 @@ class StudentEvents extends HTMLElement {
   }
 
   connectedCallback() {
-    this.start()
+    if (open) this.start()
   }
   disconnectedCallback() {
     this.clearCards()
@@ -45,7 +45,6 @@ class StudentEvents extends HTMLElement {
     const last = sessionStorage.getItem(key)
     const lost = () => {
       if (controller.signal.aborted) return
-
       controller.abort()
       if (this.isConnected) {
         const wait = this.delay * (0.5 + Math.random() / 2)
@@ -53,7 +52,6 @@ class StudentEvents extends HTMLElement {
         this.retry = setTimeout(() => this.start(), wait)
       }
     }
-
     const deadline = setTimeout(lost, 25000)
     controller.signal.addEventListener('abort', () => clearTimeout(deadline))
     try {
@@ -61,28 +59,22 @@ class StudentEvents extends HTMLElement {
         signal: controller.signal,
         redirect: 'error',
       })
-
       if (!session.ok) throw new Error()
-
       await open(
         last === null ? '' : '?after=' + encodeURIComponent(last),
         (event) => {
           clearTimeout(deadline)
           if (controller.signal.aborted) return
-
           this.delay = 1000
           if (event.cursor !== undefined)
             return sessionStorage.setItem(key, event.cursor)
-
           if (event.id <= Number(sessionStorage.getItem(key))) return
-
           sessionStorage.setItem(key, event.id)
           const actions = {
             POST: 'создал запись',
             PATCH: 'изменил запись',
             DELETE: 'удалил запись',
           }
-
           this.showNotice(
             event.actor +
               ' ' +

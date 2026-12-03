@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Button, Col, Form, InputGroup, Row, Spinner } from 'react-bootstrap'
-import { SORT_OPTIONS } from '../lib/query.js'
-import useStudentsQuery from './useStudentsQuery.js'
+import { SORT_OPTIONS } from '../../../lib/query.js'
+import useStudentsQuery from '../../hooks/useStudentsQuery.js'
 const SEARCH_DELAY = 300
 
 export default function StudentSearch() {

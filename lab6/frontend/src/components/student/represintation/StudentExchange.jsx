@@ -5,8 +5,8 @@ import {
   previewCsv,
   downloadStudents,
   getProgress,
-} from '../lib/client/previewCsv.js'
-import { applyImport } from '../lib/actions/exchange.js'
+} from '../../../lib/client/previewCsv.js'
+import { applyImport } from '../../../lib/actions/exchange.js'
 
 const labels = {
   unprocessed: 'Не обработано',

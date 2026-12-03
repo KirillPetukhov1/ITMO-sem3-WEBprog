@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { getErrorMessage } from '../lib/errors.js'
-import StudentsFreshnessNotice from './StudentsFreshnessNotice.jsx'
-import { queryString, studentsHref } from '../lib/query.js'
-import { readAuthorized } from '../lib/session.js'
-import { listStudents, studentsVersion } from '../lib/students.js'
+import { getErrorMessage } from '../../../lib/errors.js'
+import StudentsFreshnessNotice from '../notice/StudentsFreshnessNotice.jsx'
+import { queryString, studentsHref } from '../../../lib/query.js'
+import { readAuthorized } from '../../../lib/session.js'
+import { listStudents, studentsVersion } from '../../../lib/students.js'
 const COLUMNS = [
   'ИСУ',
   'ФИО',

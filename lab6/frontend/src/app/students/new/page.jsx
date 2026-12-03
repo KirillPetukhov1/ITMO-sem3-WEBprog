@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
-import Forbidden from '../../../components/Forbidden.jsx'
-import StudentForm from '../../../components/StudentForm.jsx'
+import Forbidden from '../../../components/shared/Forbidden.jsx'
+import StudentForm from '../../../components/student/act/StudentForm.jsx'
 import { createStudentAction } from '../../../lib/actions/students.js'
 import { requireSession } from '../../../lib/session.js'
 

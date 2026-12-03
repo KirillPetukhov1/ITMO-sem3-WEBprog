@@ -30,14 +30,9 @@ services:
       db:
         condition: service_healthy
   realtime:
-    extends:
-      file: ./variants/${REALTIME_TRANSPORT}/compose.yml
-      service: transport
     build:
       context: .
       dockerfile: service/Dockerfile
-      args:
-        REALTIME_TRANSPORT: ${REALTIME_TRANSPORT}
     environment:
       API_URL: http://backend:8080
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8081}

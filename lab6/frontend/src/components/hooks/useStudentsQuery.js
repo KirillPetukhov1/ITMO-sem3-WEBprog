@@ -2,7 +2,7 @@
 
 import { useTransition } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { pickQuery, studentsHref } from '../lib/query.js'
+import { pickQuery, studentsHref } from '../../lib/query.js'
 
 export default function useStudentsQuery() {
   const router = useRouter()

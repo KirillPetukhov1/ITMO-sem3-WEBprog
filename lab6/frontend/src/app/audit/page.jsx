@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { readAuthorized, requireSession } from '../../lib/session.js'
 import { serviceFetch } from '../../lib/backend.js'
-import Forbidden from '../../components/Forbidden.jsx'
+import Forbidden from '../../components/shared/Forbidden.jsx'
 
 const methods = { POST: 'Создание', PATCH: 'Изменение', DELETE: 'Удаление' }
 const states = {

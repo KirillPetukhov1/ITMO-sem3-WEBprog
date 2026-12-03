@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from 'react'
 import { Alert, Button, Form, Spinner } from 'react-bootstrap'
-import { studentDto } from '../lib/domain/student.js'
-import { getErrorMessage } from '../lib/errors.js'
+import { studentDto } from '../../../lib/domain/student.js'
+import { getErrorMessage } from '../../../lib/errors.js'
 
 export default function StudentForm({ student = null, action, buttonText }) {
   const [error, setError] = useState('')

@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
-import StudentFilters from '../../components/StudentFilters.jsx'
-import StudentSearch from '../../components/StudentSearch.jsx'
+import StudentFilters from '../../components/student/act/StudentFilters.jsx'
+import StudentSearch from '../../components/student/act/StudentSearch.jsx'
 import StudentsTable, {
   StudentsTableSkeleton,
-} from '../../components/StudentsTable.jsx'
+} from '../../components/student/represintation/StudentsTable.jsx'
 import { queryString, pickQuery } from '../../lib/query.js'
 import { requireSession } from '../../lib/session.js'
 

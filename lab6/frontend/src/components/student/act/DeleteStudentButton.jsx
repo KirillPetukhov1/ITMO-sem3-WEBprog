@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { Alert, Button, Modal, Spinner } from 'react-bootstrap'
-import { deleteStudentAction } from '../lib/actions/students.js'
+import { deleteStudentAction } from '../../../lib/actions/students.js'
 
 export default function DeleteStudentButton({ isuId, fullName }) {
   const [show, setShow] = useState(false)

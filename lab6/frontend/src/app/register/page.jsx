@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-import RegisterForm from '../../components/RegisterForm.jsx'
+import RegisterForm from '../../components/auth/RegisterForm.jsx'
 
 export const metadata = { title: 'Регистрация' }
 

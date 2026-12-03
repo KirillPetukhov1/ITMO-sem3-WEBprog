@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useTransition } from 'react'
-import { watchStudentsVersion } from '../lib/client/watchStudentsVersion.js'
+import { watchStudentsVersion } from '../../../lib/client/watchStudentsVersion.js'
 import { useRouter } from 'next/navigation'
 
 export default function StudentsFreshnessNotice({ search, version }) {

@@ -3,7 +3,7 @@
 import { useTransition } from 'react'
 import { Button, Spinner } from 'react-bootstrap'
 
-import { logoutAction } from '../lib/actions/auth.js'
+import { logoutAction } from '../../lib/actions/auth.js'
 
 export default function LogoutButton() {
   const [pending, startTransition] = useTransition()
