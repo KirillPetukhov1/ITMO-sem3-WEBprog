@@ -24,11 +24,11 @@ const labels = {
 export default function StudentExchange({ account }) {
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [isBusy, setIsBusy] = useState(false)
   const [jobId, setJobId] = useState(null)
   const [progress, setProgress] = useState(null)
   const storageKey = 'students-import-' + account
-  const working = busy || Boolean(jobId)
+  const isWorking = isBusy || Boolean(jobId)
 
   useEffect(() => {
     setJobId(sessionStorage.getItem(storageKey))
@@ -93,7 +93,7 @@ export default function StudentExchange({ account }) {
   }
 
   async function run(task) {
-    setBusy(true)
+    setIsBusy(true)
     setError('')
     try {
       const data = await task()
@@ -103,7 +103,7 @@ export default function StudentExchange({ account }) {
     } catch (e) {
       setError(e.message)
     } finally {
-      setBusy(false)
+      setIsBusy(false)
     }
   }
 
@@ -121,7 +121,7 @@ export default function StudentExchange({ account }) {
       <p>
         <button
           className="btn btn-outline-secondary"
-          disabled={working}
+          disabled={isWorking}
           onClick={() => run(downloadStudents)}
         >
           Скачать список студентов
@@ -139,11 +139,11 @@ export default function StudentExchange({ account }) {
           type="file"
           accept=".csv,text/csv"
           required
-          disabled={working}
+          disabled={isWorking}
           className="form-control my-2"
           onChange={() => setResult(null)}
         />
-        <button className="btn btn-secondary" disabled={working}>
+        <button className="btn btn-secondary" disabled={isWorking}>
           Предпросмотр
         </button>
       </form>
@@ -152,7 +152,7 @@ export default function StudentExchange({ account }) {
           Обработано {progress.processed} из {progress.total}
         </p>
       )}
-      {busy && <p role="status">Идёт обработка…</p>}
+      {isBusy && <p role="status">Идёт обработка…</p>}
       {error && (
         <p role="alert" className="text-danger">
           {error}
@@ -191,7 +191,7 @@ export default function StudentExchange({ account }) {
           {result.id && (
             <button
               className="btn btn-primary"
-              disabled={working}
+              disabled={isWorking}
               onClick={start}
             >
               Применить импорт

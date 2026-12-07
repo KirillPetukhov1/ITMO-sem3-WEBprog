@@ -5,12 +5,12 @@ import { usePathname } from 'next/navigation'
 import { Container, Nav, Navbar } from 'react-bootstrap'
 import RoleBadge from './RoleBadge.jsx'
 
-function NavItem({ href, exact = false, children }) {
+function NavItem({ href, isExact = false, children }) {
   const pathname = usePathname()
-  const active = exact ? pathname === href : pathname.startsWith(href)
+  const isActive = isExact ? pathname === href : pathname.startsWith(href)
 
   return (
-    <Nav.Link as={Link} href={href} active={active}>
+    <Nav.Link as={Link} href={href} active={isActive}>
       {children}
     </Nav.Link>
   )
@@ -27,7 +27,7 @@ export default function Navigation({ user }) {
   if (user) {
     links = (
       <>
-        <NavItem href="/students" exact>
+        <NavItem href="/students" isExact>
           студенты
         </NavItem>
         {user.role === 'ADMIN' && (

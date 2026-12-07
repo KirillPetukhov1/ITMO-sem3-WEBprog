@@ -1,6 +1,6 @@
 import { fields } from './csvFormat.js'
-import { loadStudent, locked, mutate } from './students.js'
-import { invalidateStudents } from './studentCache.js'
+import { loadStudent, locked, mutate } from '../students/students.js'
+import { invalidateStudents } from '../students/studentCache.js'
 
 export async function runImport(job, auth) {
   try {

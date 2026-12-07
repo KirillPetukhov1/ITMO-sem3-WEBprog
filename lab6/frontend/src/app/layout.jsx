@@ -1,4 +1,4 @@
-import Script from 'next/script'
+import StudentNotifications from '../components/student/notice/StudentNotifications.jsx'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import Navigation from '../components/shared/Navigation.jsx'
 import { getSession } from '../lib/session.js'
@@ -25,17 +25,10 @@ export default async function RootLayout({ children }) {
         <Navigation user={session?.user ?? null} />
         <div className="container pb-4">
           {session?.user.role === 'ADMIN' && (
-            <>
-              <Script
-                src="/live/notifications.js"
-                type="module"
-                strategy="afterInteractive"
-              />
-              <student-events
-                account={session.user.username}
-                aria-live="polite"
-              />
-            </>
+            <StudentNotifications
+              key={session.user.username}
+              account={session.user.username}
+            />
           )}
           {children}
         </div>

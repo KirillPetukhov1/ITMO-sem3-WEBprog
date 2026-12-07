@@ -6,16 +6,16 @@ import { useRouter } from 'next/navigation'
 
 export default function StudentsFreshnessNotice({ search, version }) {
   const router = useRouter()
-  const [stale, setStale] = useState(false)
-  const [pending, startTransition] = useTransition()
+  const [isStale, setIsStale] = useState(false)
+  const [isPending, startTransition] = useTransition()
 
   useEffect(() => {
     return watchStudentsVersion(search, (currentVersion) => {
-      setStale(currentVersion !== version)
+      setIsStale(currentVersion !== version)
     })
   }, [search, version])
 
-  if (!stale) {
+  if (!isStale) {
     return null
   }
 
@@ -25,10 +25,10 @@ export default function StudentsFreshnessNotice({ search, version }) {
       <button
         type="button"
         className="btn btn-sm btn-outline-dark"
-        disabled={pending}
+        disabled={isPending}
         onClick={() => startTransition(() => router.refresh())}
       >
-        {pending ? 'Обновляем…' : 'Обновить'}
+        {isPending ? 'Обновляем…' : 'Обновить'}
       </button>
     </div>
   )

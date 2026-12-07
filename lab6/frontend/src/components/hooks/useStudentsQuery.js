@@ -8,10 +8,10 @@ export default function useStudentsQuery() {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const [pending, startTransition] = useTransition()
+  const [isPending, startTransition] = useTransition()
   const query = pickQuery(searchParams)
 
-  function update(changes, { replace = false } = {}) {
+  function update(changes, { replace: isReplace = false } = {}) {
     const next = {
       ...query,
       ...changes,
@@ -23,7 +23,7 @@ export default function useStudentsQuery() {
       return
     }
     startTransition(() => {
-      if (replace) {
+      if (isReplace) {
         router.replace(href, {
           scroll: false,
         })
@@ -38,6 +38,6 @@ export default function useStudentsQuery() {
   return {
     query,
     update,
-    pending,
+    isPending,
   }
 }

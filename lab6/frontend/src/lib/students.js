@@ -30,12 +30,12 @@ export function studentsVersion({ count, page, total_pages, results }) {
     .digest('hex')
 }
 
-export async function listStudents(params, token, { fresh = false } = {}) {
+export async function listStudents(params, token, { isFresh = false } = {}) {
   const query = searchDto(params)
   const dto = await backendFetch('/api/students', {
     query,
     token,
-    ...(fresh ? { cache: 'no-store' } : cached([STUDENTS_TAG])),
+    ...(isFresh ? { cache: 'no-store' } : cached([STUDENTS_TAG])),
   })
 
   return pageFromDto(dto)

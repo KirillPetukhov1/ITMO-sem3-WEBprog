@@ -36,7 +36,7 @@ function validDate(value) {
   )
 }
 
-function validateText(field, value, filter) {
+function validateText(field, value, isFilter) {
   let min = 0
   let max = 500
   if (field === 'fullName') {
@@ -44,7 +44,7 @@ function validateText(field, value, filter) {
     max = 100
   }
 
-  if (filter) {
+  if (isFilter) {
     min = 1
   }
 
@@ -53,7 +53,7 @@ function validateText(field, value, filter) {
   }
 }
 
-function validate(field, value, filter = false) {
+function validate(field, value, isFilter = false) {
   if (ranges[field]) {
     const [min, max] = ranges[field]
     if (!Number.isInteger(value) || value < min || value > max) {
@@ -71,7 +71,7 @@ function validate(field, value, filter = false) {
 
       return
     case 'settlementDate':
-      if (!validDate(value) || (!filter && value < '2000-01-01')) {
+      if (!validDate(value) || (!isFilter && value < '2000-01-01')) {
         invalid(field, 'Некорректная дата')
       }
 
@@ -84,25 +84,25 @@ function validate(field, value, filter = false) {
       return
     case 'fullName':
     case 'notes':
-      validateText(field, value, filter)
+      validateText(field, value, isFilter)
 
       return
   }
 }
 
-export function studentDto(values, patch = false) {
-  if (patch && Object.hasOwn(values, 'isuId')) {
+export function studentDto(values, isPatch = false) {
+  if (isPatch && Object.hasOwn(values, 'isuId')) {
     invalid('isuId', 'ИСУ нельзя изменять')
   }
 
   const dto = {}
   for (const field of studentFields) {
-    if (patch && field === 'isuId') {
+    if (isPatch && field === 'isuId') {
       continue
     }
 
     if (!Object.hasOwn(values, field)) {
-      if (patch || field === 'notes') {
+      if (isPatch || field === 'notes') {
         continue
       }
       invalid(field, 'Обязательное поле')

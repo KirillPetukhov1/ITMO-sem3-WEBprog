@@ -10,12 +10,12 @@ export function quota(totalLimit, userLimit, message) {
 
     users.set(user, current + 1)
     total++
-    let released = false
+    let isReleased = false
 
     return () => {
-      if (released) return
+      if (isReleased) return
 
-      released = true
+      isReleased = true
       total--
       const remaining = users.get(user) - 1
       if (remaining) users.set(user, remaining)

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { fail } from './http.js'
+import { fail } from '../http/http.js'
 
 const cacheKey = randomUUID()
 

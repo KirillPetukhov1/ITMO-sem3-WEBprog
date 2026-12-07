@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto'
-import { fail, readBody } from './http.js'
-import { quota } from './limits.js'
+import { fail, readBody } from '../http/http.js'
+import { quota } from '../http/limits.js'
 import { maxBytes } from './csvFormat.js'
 import { parsePreview } from './csvPreview.js'
 import { runImport } from './csvImport.js'
 
 export { exportCsv } from './csvExport.js'
 
-export { verifyCacheKey } from './studentCache.js'
+export { verifyCacheKey } from '../students/studentCache.js'
 
 const jobs = new Map()
 

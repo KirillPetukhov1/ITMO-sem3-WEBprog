@@ -1,5 +1,5 @@
-import { begin, finish, after, latest } from './store.js'
-import { fail, java } from './http.js'
+import { begin, finish } from '../audit/store.js'
+import { fail, java } from '../http/http.js'
 
 const pending = new Map()
 const listeners = new Set()
@@ -8,7 +8,7 @@ let activeWrites = 0
 
 export function exportRevision() {
   if (activeWrites > 0)
-    throw fail(409, 'Выполняется изменение списка. Повторите экспорт.')
+    throw fail(409, 'Выполняется изменение списка. Повторите экспорт')
 
   return revision
 }
@@ -60,9 +60,7 @@ export async function mutate(auth, method, isu, body, source) {
     activeWrites -= 1
   }
 
-  const cursor = latest()
-  finish(id, 'success')
-  const [event] = after(cursor)
+  const event = finish(id, 'success')
   for (const send of listeners) {
     try {
       send(event)

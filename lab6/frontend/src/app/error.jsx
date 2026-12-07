@@ -6,7 +6,7 @@ import { useTransition } from 'react'
 
 export default function ErrorPage({ error, reset }) {
   const router = useRouter()
-  const [pending, startTransition] = useTransition()
+  const [isPending, startTransition] = useTransition()
 
   function retry() {
     startTransition(() => {
@@ -32,9 +32,9 @@ export default function ErrorPage({ error, reset }) {
           type="button"
           className="btn btn-outline-danger"
           onClick={retry}
-          disabled={pending}
+          disabled={isPending}
         >
-          {pending ? 'Повторяем...' : 'Повторить'}
+          {isPending ? 'Повторяем...' : 'Повторить'}
         </button>
         <Link href="/students" className="btn btn-outline-secondary">
           К списку

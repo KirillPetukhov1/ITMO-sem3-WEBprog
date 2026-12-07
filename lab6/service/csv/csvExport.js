@@ -4,11 +4,11 @@ import { createReadStream } from 'node:fs'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { quota } from './limits.js'
 import { tmpdir } from 'node:os'
 
-import { fail, java } from './http.js'
-import { exportRevision } from './students.js'
+import { fail, java } from '../http/http.js'
+import { exportRevision } from '../students/students.js'
+import { quota } from '../http/limits.js'
 import { fields, maxRows, maxBytes } from './csvFormat.js'
 
 const reserveExport = quota(3, 1, 'Достигнут лимит одновременных экспортов')
@@ -72,9 +72,9 @@ export async function exportCsv(res, auth) {
   try {
     dir = await mkdtemp(tmpdir() + '/students-')
     const parts = await buildParts(dir, auth, controller.signal)
-    const multiple = parts > 1
+    const isMultipart = parts > 1
     let name = 'students-0001.csv'
-    if (multiple) {
+    if (isMultipart) {
       name = 'students.zip'
       await zip('zip', ['-q', '-0', name, '-r', '.', '-i', '*.csv'], {
         cwd: dir,
@@ -82,9 +82,11 @@ export async function exportCsv(res, auth) {
       })
     }
     res.writeHead(200, {
-      'Content-Type': multiple ? 'application/zip' : 'text/csv; charset=utf-8',
+      'Content-Type': isMultipart
+        ? 'application/zip'
+        : 'text/csv; charset=utf-8',
       'Content-Disposition':
-        'attachment; filename="' + (multiple ? name : 'students.csv') + '"',
+        'attachment; filename="' + (isMultipart ? name : 'students.csv') + '"',
       'Cache-Control': 'no-store',
     })
 

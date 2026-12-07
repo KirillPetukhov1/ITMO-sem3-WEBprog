@@ -6,11 +6,11 @@ import { loginAction } from '../../lib/actions/auth.js'
 
 export default function LoginForm({ next }) {
   const [error, setError] = useState('')
-  const [pending, startTransition] = useTransition()
+  const [isPending, startTransition] = useTransition()
 
   function handleSubmit(event) {
     event.preventDefault()
-    if (pending) {
+    if (isPending) {
       return
     }
 
@@ -54,9 +54,9 @@ export default function LoginForm({ next }) {
         />
       </Form.Group>
 
-      <Button type="submit" className="w-100" disabled={pending}>
-        {pending && <Spinner animation="border" size="sm" className="me-2" />}
-        {pending ? 'Заходим...' : 'Войти'}
+      <Button type="submit" className="w-100" disabled={isPending}>
+        {isPending && <Spinner animation="border" size="sm" className="me-2" />}
+        {isPending ? 'Заходим...' : 'Войти'}
       </Button>
     </Form>
   )

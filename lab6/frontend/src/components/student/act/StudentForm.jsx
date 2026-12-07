@@ -7,11 +7,11 @@ import { getErrorMessage } from '../../../lib/errors.js'
 
 export default function StudentForm({ student = null, action, buttonText }) {
   const [error, setError] = useState('')
-  const [pending, startTransition] = useTransition()
+  const [isPending, startTransition] = useTransition()
 
   function handleSubmit(event) {
     event.preventDefault()
-    if (pending) {
+    if (isPending) {
       return
     }
 
@@ -143,9 +143,9 @@ export default function StudentForm({ student = null, action, buttonText }) {
         />
       </Form.Group>
 
-      <Button type="submit" disabled={pending}>
-        {pending && <Spinner animation="border" size="sm" className="me-2" />}
-        {pending ? 'Сохраняем...' : buttonText}
+      <Button type="submit" disabled={isPending}>
+        {isPending && <Spinner animation="border" size="sm" className="me-2" />}
+        {isPending ? 'Сохраняем...' : buttonText}
       </Button>
     </Form>
   )

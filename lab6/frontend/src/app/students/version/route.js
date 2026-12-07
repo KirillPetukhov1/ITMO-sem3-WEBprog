@@ -17,7 +17,7 @@ export async function GET(request) {
 
   const query = pickQuery(request.nextUrl.searchParams)
   try {
-    const data = await listStudents(query, session.token, { fresh: true })
+    const data = await listStudents(query, session.token, { isFresh: true })
 
     return json({ version: studentsVersion(data) })
   } catch (error) {

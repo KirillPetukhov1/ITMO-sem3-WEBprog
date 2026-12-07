@@ -7,7 +7,7 @@ import useStudentsQuery from '../../hooks/useStudentsQuery.js'
 const SEARCH_DELAY = 300
 
 export default function StudentSearch() {
-  const { query, update, pending } = useStudentsQuery()
+  const { query, update, isPending } = useStudentsQuery()
   const [fullName, setFullName] = useState(query.fullName ?? '')
   const timer = useRef(null)
   const urlName = query.fullName ?? ''
@@ -57,8 +57,8 @@ export default function StudentSearch() {
             value={fullName}
             onChange={handleChange}
           />
-          <Button type="submit" disabled={pending}>
-            {pending ? <Spinner animation="border" size="sm" /> : 'Найти'}
+          <Button type="submit" disabled={isPending}>
+            {isPending ? <Spinner animation="border" size="sm" /> : 'Найти'}
           </Button>
         </InputGroup>
       </Form>

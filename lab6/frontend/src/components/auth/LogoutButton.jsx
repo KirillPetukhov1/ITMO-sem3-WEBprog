@@ -6,17 +6,17 @@ import { Button, Spinner } from 'react-bootstrap'
 import { logoutAction } from '../../lib/actions/auth.js'
 
 export default function LogoutButton() {
-  const [pending, startTransition] = useTransition()
+  const [isPending, startTransition] = useTransition()
 
   return (
     <Button
       variant="outline-danger"
       className="ms-auto"
-      disabled={pending}
+      disabled={isPending}
       onClick={() => startTransition(() => logoutAction())}
     >
-      {pending && <Spinner animation="border" size="sm" className="me-2" />}
-      {pending ? 'Выходим...' : 'Выйти'}
+      {isPending && <Spinner animation="border" size="sm" className="me-2" />}
+      {isPending ? 'Выходим...' : 'Выйти'}
     </Button>
   )
 }

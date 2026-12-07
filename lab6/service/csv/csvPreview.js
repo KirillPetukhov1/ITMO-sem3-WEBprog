@@ -1,7 +1,7 @@
 import { parse } from 'csv-parse'
 import { fields, maxRows } from './csvFormat.js'
-import { fail } from './http.js'
-import { loadStudent } from './students.js'
+import { fail } from '../http/http.js'
+import { loadStudent } from '../students/students.js'
 
 function student(record) {
   const dto = Object.fromEntries(fields.map((key) => [key, record[key].trim()]))
@@ -32,7 +32,7 @@ function diff(before, row) {
 }
 
 export async function parsePreview(input, auth) {
-  let hasHeader = false
+  let isHeaderPresent = false
   const rows = []
   const seen = new Map()
   const parser = parse({
@@ -46,7 +46,7 @@ export async function parsePreview(input, auth) {
       )
         throw fail(422, 'Проверьте заголовки CSV')
 
-      hasHeader = true
+      isHeaderPresent = true
 
       return header
     },
@@ -82,7 +82,7 @@ export async function parsePreview(input, auth) {
     }
   }
 
-  if (!hasHeader) throw fail(422, 'CSV не содержит заголовок')
+  if (!isHeaderPresent) throw fail(422, 'CSV не содержит заголовок')
 
   return rows
 }

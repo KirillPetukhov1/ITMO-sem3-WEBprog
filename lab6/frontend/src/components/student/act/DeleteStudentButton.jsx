@@ -5,19 +5,19 @@ import { Alert, Button, Modal, Spinner } from 'react-bootstrap'
 import { deleteStudentAction } from '../../../lib/actions/students.js'
 
 export default function DeleteStudentButton({ isuId, fullName }) {
-  const [show, setShow] = useState(false)
+  const [isShown, setIsShown] = useState(false)
   const [error, setError] = useState('')
-  const [pending, startTransition] = useTransition()
+  const [isPending, startTransition] = useTransition()
 
   function close() {
-    if (!pending) {
-      setShow(false)
+    if (!isPending) {
+      setIsShown(false)
       setError('')
     }
   }
 
   function handleDelete() {
-    if (pending) {
+    if (isPending) {
       return
     }
     setError('')
@@ -34,12 +34,12 @@ export default function DeleteStudentButton({ isuId, fullName }) {
       <Button
         variant="danger"
         className="ms-auto"
-        onClick={() => setShow(true)}
+        onClick={() => setIsShown(true)}
       >
         Удалить
       </Button>
 
-      <Modal show={show} onHide={close} centered>
+      <Modal show={isShown} onHide={close} centered>
         <Modal.Header closeButton>
           <Modal.Title>Удалить студента?</Modal.Title>
         </Modal.Header>
@@ -53,14 +53,14 @@ export default function DeleteStudentButton({ isuId, fullName }) {
           )}
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="secondary" onClick={close} disabled={pending}>
+          <Button variant="secondary" onClick={close} disabled={isPending}>
             Отмена
           </Button>
-          <Button variant="danger" onClick={handleDelete} disabled={pending}>
-            {pending && (
+          <Button variant="danger" onClick={handleDelete} disabled={isPending}>
+            {isPending && (
               <Spinner animation="border" size="sm" className="me-2" />
             )}
-            {pending ? 'Удаляем...' : 'Удалить'}
+            {isPending ? 'Удаляем...' : 'Удалить'}
           </Button>
         </Modal.Footer>
       </Modal>

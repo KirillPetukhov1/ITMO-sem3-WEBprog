@@ -1,4 +1,4 @@
-import { API_URL, COOKIE_SECURE, REQUEST_TIMEOUT } from './config.js'
+import { API_URL, IS_COOKIE_SECURE, REQUEST_TIMEOUT } from './config.js'
 import { userFromToken } from './domain/user.js'
 
 export const ACCESS_COOKIE = 'lab5_access'
@@ -8,7 +8,7 @@ const REFRESH_MAX_AGE = 7 * 24 * 60 * 60
 const EXPIRY_MARGIN = 30
 const baseCookie = {
   httpOnly: true,
-  secure: COOKIE_SECURE,
+  secure: IS_COOKIE_SECURE,
   sameSite: 'lax',
   path: '/',
 }
