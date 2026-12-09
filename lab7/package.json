@@ -1,0 +1,16 @@
+{
+  "name": "lab7",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "lint": "npm run lint:ox && npm run lint:style",
+    "lint:ox": "oxlint .",
+    "lint:style": "eslint .",
+    "lint:fix": "eslint . --fix && oxlint . --fix"
+  },
+  "devDependencies": {
+    "@stylistic/eslint-plugin": "^6.0.1",
+    "eslint": "^10.16.0",
+    "oxlint": "^1.96.0"
+  }
+}

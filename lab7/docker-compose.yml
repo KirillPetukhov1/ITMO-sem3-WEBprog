@@ -1,0 +1,83 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: students
+      POSTGRES_USER: students
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./backend/src/main/resources/db/data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U students -d students"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/students
+      DB_USERNAME: students
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+  realtime:
+    build:
+      context: .
+      dockerfile: service/Dockerfile
+    environment:
+      API_URL: http://backend:8080
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-bge-m3}
+      CHAT_MODEL: ${CHAT_MODEL:-qwen2.5:7b}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8081}
+    volumes:
+      - audit_data:/data
+      - ./data/result.json:/imports/result.json:ro
+    depends_on:
+      - backend
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      API_URL: http://backend:8080
+      SERVICE_URL: http://realtime:4000
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      STUDENTS_REVALIDATE: ${STUDENTS_REVALIDATE:-30}
+    depends_on:
+      - backend
+      - realtime
+
+  nginx:
+    image: nginx:alpine
+    depends_on:
+      - frontend
+      - realtime
+    ports:
+      - "8081:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+
+  qdrant:
+    image: qdrant/qdrant:v1.14.1
+    volumes:
+      - rag_vectors:/qdrant/storage
+
+  ollama:
+    image: ollama/ollama:0.6.8
+    volumes:
+      - rag_models:/root/.ollama
+
+volumes:
+  postgres_data:
+  audit_data:
+  rag_vectors:
+  rag_models:
