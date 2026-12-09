@@ -9,13 +9,15 @@ const actions = {
   DELETE: 'удалил запись',
 }
 
+const expiresTime = 5000
+
 export default function StudentNotifications({ account }) {
   const [cards, setCards] = useState([])
   useEffect(
     () =>
       watchStudentEvents(account, (event) => {
         const now = Date.now()
-        const expires = now + 5000
+        const expires = now + expiresTime
         setCards((previous) => {
           const visible = previous.filter((card) => card.expires > now)
           const count = visible.reduce((sum, card) => sum + card.count, 1)
