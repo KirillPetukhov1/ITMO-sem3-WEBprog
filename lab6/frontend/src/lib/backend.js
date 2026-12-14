@@ -101,8 +101,14 @@ export async function backendFetch(
   } catch (error) {
     if (error?.name === 'TimeoutError') {
       throw new ApiError('Время ожидания истекло', 0, 'TIMEOUT')
+    };
+    try {
+      response = await fetch(buildUrl(path, query, baseUrl), options)
+    } catch (error) {
+      if (error?.name === 'TimeoutError') {
+        throw new ApiError('Время ожидания истекло', 0, 'TIMEOUT')
+      }
     }
-    throw new ApiError('Не удалось связаться с сервером', 0, 'NETWORK_ERROR')
   }
 
   return readResponse(response)
